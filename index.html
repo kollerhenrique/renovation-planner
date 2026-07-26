@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verbouwing '26 — Renovation Runway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F2F1EC;
+    --ink:#1B2430;
+    --ink-soft:#4A5462;
+    --line:#D8D5CC;
+    --tape-y:#E9B949;      /* gemeente grofvuil dot yellow */
+    --tape-y-soft:#F3DCA0;
+    --tape-b:#2E6FB7;      /* painter's tape blue */
+    --tape-b-soft:#C9DCF0;
+    --ply:#C9A05F;
+    --done:#3E7A5E;
+    --card:#FBFAF7;
+    --danger:#B4552E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Barlow',system-ui,sans-serif;
+    font-size:16px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace}
+
+  /* ---------- header ---------- */
+  header{
+    border-bottom:2px solid var(--ink);
+    background:var(--paper);
+    position:sticky;top:0;z-index:50;
+  }
+  .head-inner{max-width:1060px;margin:0 auto;padding:14px 18px 0}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  }
+  .eyebrow .dot{width:9px;height:9px;border-radius:50%;background:var(--tape-y);display:inline-block}
+  h1{
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;
+    font-size:clamp(30px,6vw,44px);line-height:1;letter-spacing:.01em;
+    text-transform:uppercase;margin:6px 0 2px;
+  }
+  .sub{color:var(--ink-soft);font-size:14px;margin-bottom:10px}
+  .progress-wrap{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .progress-track{
+    flex:1;height:14px;background:#E4E1D8;border:1px solid var(--line);
+    position:relative;overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;width:0%;
+    background:repeating-linear-gradient(-45deg,var(--tape-y),var(--tape-y) 8px,#E2B23F 8px,#E2B23F 16px);
+    transition:width .35s ease;
+  }
+  .progress-label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);white-space:nowrap}
+
+  nav{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{
+    appearance:none;border:none;background:transparent;cursor:pointer;
+    font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:17px;
+    letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);
+    padding:10px 14px 12px;border-bottom:3px solid transparent;white-space:nowrap;
+  }
+  nav button:hover{color:var(--ink)}
+  nav button.active{color:var(--ink);border-bottom-color:var(--tape-y)}
+  nav button:focus-visible{outline:2px solid var(--tape-b);outline-offset:-2px}
+
+  main{max-width:1060px;margin:0 auto;padding:22px 18px 80px}
+  section.view{display:none}
+  section.view.active{display:block}
+
+  h2.section-title{
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;
+    text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px;
+  }
+  .section-hint{color:var(--ink-soft);font-size:14px;margin-bottom:18px}
+
+  /* ---------- PLAN (descriptive timeline) ---------- */
+  .phase{
+    display:grid;grid-template-columns:118px 1fr;gap:16px;
+    padding:18px 0;border-bottom:1px solid var(--line);position:relative;
+  }
+  .phase .when{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);line-height:1.7;padding-top:3px}
+  .phase .when b{color:var(--ink);font-weight:500;display:block;font-size:13px}
+  .phase h3{
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px;
+    text-transform:uppercase;letter-spacing:.02em;margin-bottom:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  }
+  .phase p{color:var(--ink-soft);font-size:15px;max-width:640px}
+  .phase p+p{margin-top:8px}
+  .phase.current{background:linear-gradient(90deg,rgba(233,185,73,.14),transparent 70%)}
+  .badge-now{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;
+    background:var(--tape-y);color:var(--ink);padding:2px 8px;text-transform:uppercase;
+  }
+  .phase .key-dates{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+  .kd{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink);
+    border:1px solid var(--line);background:var(--card);padding:3px 9px;
+  }
+  .kd .dot{width:8px;height:8px;border-radius:50%;background:var(--tape-y)}
+
+  /* ---------- GANTT ---------- */
+  .gantt-scroll{overflow-x:auto;border:1px solid var(--line);background:var(--card);padding-bottom:6px}
+  .gantt{min-width:860px;position:relative;padding:0 44px 8px 0}
+  .g-row{display:grid;grid-template-columns:150px 1fr;align-items:stretch}
+  .g-label{
+    font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14.5px;
+    text-transform:uppercase;letter-spacing:.03em;color:var(--ink);
+    padding:9px 10px;border-top:1px solid var(--line);display:flex;align-items:center;
+    position:sticky;left:0;background:var(--card);z-index:2;
+  }
+  .g-cells{position:relative;border-top:1px solid var(--line)}
+  .g-grid{position:absolute;inset:0;display:grid;grid-auto-flow:column}
+  .g-grid i{border-left:1px solid #EAE7DF}
+  #tip{
+    position:fixed;z-index:120;pointer-events:none;
+    background:var(--ink);color:#F5F3EE;font-size:12.5px;line-height:1.45;
+    padding:8px 11px;border-radius:5px;max-width:330px;
+    box-shadow:0 4px 14px rgba(0,0,0,.28);
+    opacity:0;transition:opacity .1s ease;
+  }
+  #tip.show{opacity:1}
+  .bar-lane{position:relative;height:38px}
+  .tape{
+    position:absolute;top:8px;height:22px;
+    background:var(--tape-y-soft);
+    border:1px solid #D3AE4B;border-radius:3px;
+    display:flex;align-items:center;padding:0 8px;
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#5D4A14;
+    white-space:nowrap;overflow:hidden;cursor:default;
+    transition:box-shadow .12s ease,filter .12s ease;
+  }
+  .tape:hover{filter:brightness(.97);box-shadow:0 2px 8px rgba(27,36,48,.2);z-index:6}
+  .tape.blue{background:var(--tape-b-soft);border-color:#7FA8D0;color:#1E4E80}
+  .tape.hatch{
+    background:repeating-linear-gradient(-45deg,#EAE7DE,#EAE7DE 6px,#DEDAD0 6px,#DEDAD0 12px);
+    border-color:#B9B4A5;color:#5A5546;
+  }
+  .g-head{display:grid;grid-template-columns:150px 1fr}
+  .g-head .g-label{border-top:none;font-size:12px;color:var(--ink-soft)}
+  .months,.weeks{position:relative;height:22px}
+  .months span,.weeks span{
+    position:absolute;top:0;font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;color:var(--ink-soft);padding-left:4px;letter-spacing:.06em;
+  }
+  .months span{font-weight:500;color:var(--ink);text-transform:uppercase}
+  .milestone-lane{position:relative;height:64px}
+  .ms{position:absolute;top:4px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);z-index:3;cursor:help}
+  .ms.alt .ms-label{margin-top:17px}
+  .ms .dot{width:13px;height:13px;border-radius:50%;background:var(--tape-y);border:2px solid var(--ink)}
+  .ms .ms-label{
+    font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--ink);
+    margin-top:2px;white-space:nowrap;background:var(--card);padding:0 3px;
+  }
+  .today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--danger);z-index:4;opacity:.85}
+  .today-flag{
+    position:absolute;top:-1px;transform:translateX(-50%);
+    font-family:'IBM Plex Mono',monospace;font-size:9px;background:var(--danger);
+    color:#fff;padding:1px 5px;letter-spacing:.08em;z-index:5;
+  }
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--ink-soft)}
+  .legend .sw{display:inline-block;width:22px;height:12px;vertical-align:-1px;margin-right:6px;border:1px solid var(--line)}
+  .legend .sw.y{background:var(--tape-y-soft)}
+  .legend .sw.b{background:var(--tape-b-soft)}
+  .legend .sw.h{background:#E0DCD0}
+  .legend .dotmark{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--tape-y);border:2px solid var(--ink);vertical-align:-2px;margin-right:6px}
+
+  /* ---------- task lists ---------- */
+  .day-group{margin-bottom:22px}
+  .day-head{
+    display:flex;align-items:baseline;gap:12px;
+    border-bottom:2px solid var(--ink);padding-bottom:5px;margin-bottom:8px;flex-wrap:wrap;
+  }
+  .day-head .d{
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;
+    text-transform:uppercase;letter-spacing:.02em;
+  }
+  .day-head .meta{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft)}
+  .day-group.today .day-head{border-bottom-color:var(--tape-y)}
+  .day-group.today .day-head .d::after{
+    content:"today";font-family:'IBM Plex Mono',monospace;font-size:10px;
+    background:var(--tape-y);padding:2px 7px;margin-left:10px;vertical-align:middle;
+    letter-spacing:.1em;text-transform:uppercase;
+  }
+  .task{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;
+    background:transparent;transition:background .15s;
+  }
+  .task:hover{background:rgba(46,111,183,.05)}
+  .task input{
+    appearance:none;width:20px;height:20px;flex:0 0 20px;margin-top:2px;
+    border:2px solid var(--ink);background:var(--card);cursor:pointer;position:relative;
+  }
+  .task input:checked{background:var(--done);border-color:var(--done)}
+  .task input:checked::after{
+    content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;
+    border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
+  }
+  .task input:focus-visible{outline:2px solid var(--tape-b);outline-offset:2px}
+  .task .t-body{flex:1}
+  .task .t-text{font-size:15px;font-weight:500}
+  .task .t-note{font-size:13px;color:var(--ink-soft);margin-top:2px}
+  .task.done .t-text{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:#9AA3AE}
+  .task.done .t-note{opacity:.6}
+  .chip{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;
+    text-transform:uppercase;border:1px solid var(--line);padding:1px 7px;
+    color:var(--ink-soft);white-space:nowrap;margin-top:3px;background:var(--card);
+  }
+  .chip.cat-shed{border-color:#C9A05F;color:#8A6A34}
+  .chip.cat-admin{border-color:#7FA8D0;color:#1E4E80}
+  .chip.cat-pack{border-color:#B9A6C9;color:#6A4E85}
+  .chip.cat-furn{border-color:#9AB8A5;color:#3E6B50}
+  .chip.cat-dust{border-color:#D3AE4B;color:#8A6E1B}
+  .chip.cat-travel{border-color:#D89B8A;color:#9A4B33}
+  .chip.cat-remote{border-color:#A9B2BC;color:#5C6672}
+  .chip.cat-return{border-color:#3E7A5E;color:#2C5E46}
+
+  /* ---------- category view ---------- */
+  .cat-block{margin-bottom:26px}
+  .cat-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    border-bottom:2px solid var(--ink);padding-bottom:5px;margin-bottom:6px;
+  }
+  .cat-head h3{
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px;
+    text-transform:uppercase;letter-spacing:.02em;
+  }
+  .cat-count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft)}
+
+  footer{
+    max-width:1060px;margin:0 auto;padding:0 18px 40px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    color:var(--ink-soft);font-size:12.5px;
+  }
+  footer .mono{font-size:11px}
+  #resetBtn{
+    appearance:none;border:1px solid var(--line);background:var(--card);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);
+    padding:5px 12px;cursor:pointer;
+  }
+  #resetBtn:hover{border-color:var(--danger);color:var(--danger)}
+
+  @media (max-width:640px){
+    .phase{grid-template-columns:1fr;gap:6px}
+    .phase .when{display:flex;gap:10px;align-items:baseline}
+    .phase .when b{display:inline}
+    main{padding:16px 12px 60px}
+    .head-inner{padding:12px 12px 0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="eyebrow"><span class="dot"></span>VERBOUWING 2026 &middot; DEN HAAG &middot; 27 JUL &rarr; 11 SEP</div>
+    <h1>Renovation Runway</h1>
+    <div class="sub">Three weeks to departure, two weekends of real work — then the 48-hour reset when you're back.</div>
+    <div class="progress-wrap">
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="pFill"></div></div>
+      <div class="progress-label" id="pLabel">0 / 0 done</div>
+    </div>
+    <nav id="tabs" role="tablist">
+      <button data-view="plan" class="active" role="tab">Plan</button>
+      <button data-view="gantt" role="tab">Calendar</button>
+      <button data-view="daily" role="tab">Day by day</button>
+      <button data-view="cats" role="tab">By category</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ============ PLAN ============ -->
+  <section class="view active" id="view-plan">
+    <h2 class="section-title">The plan, in eight phases</h2>
+    <div class="section-hint">The two remaining weekends carry the heavy lifting; weekday evenings absorb the packing. Fixed anchors: grofvuil Wed 5 Aug, departure Sat 15 Aug, crew starts Mon 17 Aug, back Tue 8 Sep, parents Fri 11 Sep.</div>
+    <div id="phases"></div>
+  </section>
+
+  <!-- ============ GANTT ============ -->
+  <section class="view" id="view-gantt">
+    <h2 class="section-title">Visual timeline</h2>
+    <div class="section-hint">Bars = workstreams; yellow dots = fixed dates; red line = today. Hover any bar or dot for the full description. Scroll sideways on mobile.</div>
+    <div class="gantt-scroll">
+      <div class="gantt" id="gantt"></div>
+    </div>
+    <div class="legend">
+      <span><span class="sw y"></span>Your work</span>
+      <span><span class="sw b"></span>Travel &amp; return</span>
+      <span><span class="sw h"></span>Contractor on site</span>
+      <span><span class="dotmark"></span>Fixed date</span>
+    </div>
+  </section>
+
+  <!-- ============ DAILY ============ -->
+  <section class="view" id="view-daily">
+    <h2 class="section-title">Day by day</h2>
+    <div class="section-hint">Tap a task to check it off — progress is saved on this device. Today's block is marked.</div>
+    <div id="daily"></div>
+  </section>
+
+  <!-- ============ CATEGORIES ============ -->
+  <section class="view" id="view-cats">
+    <h2 class="section-title">By category</h2>
+    <div class="section-hint">Same tasks, sliced by workstream. Checking here checks everywhere.</div>
+    <div id="cats"></div>
+  </section>
+</main>
+
+<footer>
+  <span>Progress saves automatically on this device. <span class="mono" id="saveState"></span></span>
+  <button id="resetBtn">Reset all progress</button>
+</footer>
+
+<script>
+/* ================= DATA ================= */
+
+const PHASES = [
+  {id:'p0', from:'2026-07-27', to:'2026-07-29', when:'Mon 27 – Wed 29 Jul', title:'Admin sprint (from the couch)',
+   body:['Two items, half an hour total: schedule the grofvuil pickup for Wed 5 Aug (plus a backup slot on Fri 7 or Wed 12) via huisvuilkalender.denhaag.nl, and send the cleaning quote requests so Wed 9 Sep is locked in. Everything else on the original admin list is already handled.'],
+   dates:[['Wed 5 Aug','grofvuil booked'],['Wed 9 Sep','cleaners booked']]},
+  {id:'p1', from:'2026-08-01', to:'2026-08-02', when:'Sat 1 – Sun 2 Aug', title:'Pre-pack weekend',
+   body:['Emptying the PAX wardrobe into boxes and sealed bags. Label everything. Sealed bags keep a month of construction dust out of the clothes.']},
+  {id:'p2', from:'2026-08-01', to:'2026-08-05', when:'Sat 1 – Wed 5 Aug', title:'Shed weekend',
+   body:['Empty the shed completely and sort into three piles: grofvuil, chemical waste (KCA), keep. Cabinets get dismantled to pieces of max 1.5 m long × 0.5 m wide/high, metal fittings stripped and sorted separately. Sunday is the milieustraat run (paint, spray cans, cardboard — bring the afvalpas).','Tuesday after 22:00 the grofvuil goes to the curb; Wednesday it disappears.'],
+   dates:[['Tue 4 Aug ≥22:00','stage curb'],['Wed 5 Aug','pickup']]},
+  {id:'p3', from:'2026-08-03', to:'2026-08-07', when:'Mon 3 – Fri 7 Aug', title:'Wardrobe hand-over',
+   body:['Weekday evenings finish whatever is left in the PAX — sealed bags and boxes into the safe zones. The wardrobe itself stays where it is — the crew demolishing the wall takes care of moving it. Your job is only to hand it over empty, with a clear path around it.']},
+  {id:'p4', from:'2026-08-08', to:'2026-08-09', when:'Sat 8 – Sun 9 Aug', title:'Downstairs & dust walls',
+   body:['The heavy weekend. Saturday: furniture, TV and plants into the safe plastic zones; curtains down; kitchen tented; Kamado rolled inside; guest room stripped around the wardrobe. Sunday: breathable afdekvlies on the whole traffic route with the plywood runway on top, then the pole-mounted dust walls go up in the living room, master and office — each screen 1–1.5 m clear of its doorway so the threshold crews can work. The guest room gets its own safe zone running the full length of the room.']},
+  {id:'p5', from:'2026-08-10', to:'2026-08-15', when:'Mon 10 – Sat 15 Aug', title:'Final week & departure',
+   body:['Packing for Germany, the fridge eat-down, and the washer/dryer shutdown ritual (drum-clean, dry out, then wrap loosely — never airtight). Friday is the last-minute bathroom clear-out — vanity, mirror, shelving — keeping only a small toiletries bag for the final morning. Friday is also evidence day: video of every room, closeups of floors and kitchen, meter readings, keys to the architect. Saturday: load the car and go.'],
+   dates:[['Sat 15 Aug','departure']]},
+  {id:'p6', from:'2026-08-17', to:'2026-09-07', when:'Mon 17 Aug – Mon 7 Sep', title:'Away — remote mode',
+   body:['The crew works; you surf the German lakes of stress-free distance. Architect waters the plants every two days and vents the safe plastic zone on hot days. One weekly photo update from the contractor, cameras for the rest. Resist micromanaging — the punch list happens at oplevering, not over WhatsApp.'],
+   dates:[['Mon 17 Aug','crew starts']]},
+  {id:'p7', from:'2026-09-08', to:'2026-09-10', when:'Tue 8 – Thu 10 Sep', title:'Return & 48-hour reset',
+   body:['Tuesday: oplevering walkthrough with punch list and photos before touching anything, then strip the screens and floor protection so the cleaners can reach everything. Wednesday the crew deep-cleans. Thursday you rebuild: furniture back, curtains up, guest room reassembled. Friday your parents walk into a finished house.'],
+   dates:[['Tue 8 Sep','oplevering'],['Wed 9 Sep','deep clean'],['Fri 11 Sep','parents arrive']]}
+];
+
+/* categories */
+const CATS = {
+  admin:  {label:'Admin & bookings', cls:'cat-admin'},
+  pack:   {label:'Packing & storage',cls:'cat-pack'},
+  shed:   {label:'Shed & waste',     cls:'cat-shed'},
+  furn:   {label:'Furniture & rooms',cls:'cat-furn'},
+  dust:   {label:'Dust & floor protection', cls:'cat-dust'},
+  travel: {label:'Travel & Hoofie',  cls:'cat-travel'},
+  remote: {label:'While away',       cls:'cat-remote'},
+  ret:    {label:'Return & cleaning',cls:'cat-return'}
+};
+
+/* tasks: id, group label, iso (for today-highlight), cat, text, note */
+const TASKS = [
+  // ---- Mon 27 – Fri 31 Jul ----
+  {id:'t01', g:'Now — this week (Mon 27 – Fri 31 Jul)', iso:'2026-07-27', iso2:'2026-07-31', cat:'admin',
+   text:'Book grofvuil pickup: Wed 5 Aug + backup (Fri 7 or Wed 12 Aug)', note:'huisvuilkalender.denhaag.nl with DigiD. Book Monday morning — this slot is the linchpin of the whole shed plan.'},
+  {id:'t02', g:'Now — this week (Mon 27 – Fri 31 Jul)', iso:'2026-07-27', iso2:'2026-07-31', cat:'admin',
+   text:'Send the cleaning quote requests; book Wed 9 Sep', note:'De Haagse Spons, Schoonmaakwoede, EasyClean — the drafted email works for all three.'},
+
+  // ---- Sat 1 Aug ----
+  {id:'t04', g:'Sat 1 Aug — shed day', iso:'2026-08-01', cat:'shed',
+   text:'Empty the shed completely; sort grofvuil / KCA / keep', note:'Everything comes out — the shed is demolished with the garden.'},
+  {id:'t05', g:'Sat 1 Aug — shed day', iso:'2026-08-01', cat:'shed',
+   text:'Dismantle cabinets to \u22641.5 m \u00d7 0.5 m pieces', note:'Strip metal fittings; stack wood, metal and e-waste as separate piles — the truck wants like with like.'},
+  {id:'t06', g:'Sat 1 Aug — shed day', iso:'2026-08-01', cat:'shed',
+   text:'Keep-items move inside', note:'Tools, ladder, Kamado accessories, garden gear worth keeping. Ladder stays reachable — the contractor may want it.'},
+  {id:'t07', g:'Sat 1 Aug — shed day', iso:'2026-08-01', cat:'shed',
+   text:'Decide: lawnmower', note:'Does the new garden even have a lawn? If not, Marktplaats it this week instead of storing it.'},
+
+  // ---- Sun 2 Aug ----
+  {id:'t08', g:'Sun 2 Aug', iso:'2026-08-02', cat:'shed',
+   text:'Milieustraat run', note:'Paint, solvents, spray cans (KCA), flattened cardboard, anything over 1.5 m. Bring the afvalpas.'},
+
+  // ---- Sat 1 – Sun 2 Aug pre-pack (parallel with shed) ----
+  {id:'t03', g:'Sat 1 – Sun 2 Aug — pre-pack', iso:'2026-08-01', iso2:'2026-08-02', cat:'pack',
+   text:'Empty the PAX wardrobe into boxes and sealed bags. Label everything.', note:'Sealed bags keep a month of construction dust out of the clothes. Hand the wardrobe over empty — the demolition crew moves it.'},
+
+  // ---- Mon 3 – Fri 7 Aug evenings ----
+  {id:'t09', g:'Evenings (Mon 3 – Fri 7 Aug)', iso:'2026-08-03', iso2:'2026-08-07', cat:'pack',
+   text:'Finish the PAX contents; sealed bags and boxes into the safe zones', note:'Wardrobe stands empty and accessible for the crew.'},
+  {id:'t11', g:'Evenings (Mon 3 – Fri 7 Aug)', iso:'2026-08-03', iso2:'2026-08-07', cat:'admin',
+   text:'Confirm the 9 Sep cleaning booking in writing', note:'Date, arrival time, fixed price, windows inside included.'},
+  {id:'t12', g:'Tue 4 Aug', iso:'2026-08-04', cat:'shed',
+   text:'After 22:00: stage grofvuil at the curb', note:'Free of trees, lampposts and parked cars; sorted by type; out before 07:45 next morning.'},
+  {id:'t13', g:'Wed 5 Aug', iso:'2026-08-05', cat:'shed',
+   text:'Grofvuil pickup day', note:'Not gone by 17:00? Report via 14070 or Afval op straat melden.'},
+  {id:'t14', g:'Fri 7 Aug', iso:'2026-08-07', cat:'shed',
+   text:'Backup pickup slot — use or cancel', note:'Only if the shed produced more than one truckload.'},
+
+  // ---- Sat 8 Aug ----
+  {id:'t15', g:'Sat 8 Aug — big move day', iso:'2026-08-08', cat:'furn',
+   text:'Guest room: dismantle guest bed; strip the room around the wardrobe', note:'Mattress and frame upright in a safe zone, wrapped. Bench, side table, fan \u2192 safe zones. The empty wardrobe stays put for the crew.'},
+  {id:'t16', g:'Sat 8 Aug — big move day', iso:'2026-08-08', cat:'furn',
+   text:'Move sofa, armchairs, tables, TV + soundbar into the safe plastic zone', note:'Moving blankets first, foil over, tape to itself only — never to fabric or walls.'},
+  {id:'t17', g:'Sat 8 Aug — big move day', iso:'2026-08-08', cat:'furn',
+   text:'Curtains down \u2192 store in a safe zone', note:'Down only, no washing — they are dust magnets and block the screen line.'},
+  {id:'t18', g:'Sat 8 Aug — big move day', iso:'2026-08-08', cat:'furn',
+   text:'Clear kitchen counters; tent the kitchen run', note:'Small appliances boxed; foil over cabinets, hood and the suspended glass cabinet, taped to itself.'},
+  {id:'t19', g:'Sat 8 Aug — big move day', iso:'2026-08-08', cat:'furn',
+   text:'Kamado: empty ash, roll inside, cover on, wheels locked', note:'Park it in the safe plastic zone on the protected floor.'},
+
+  // ---- Sun 9 Aug ----
+  {id:'t20', g:'Sun 9 Aug — dust-proofing day', iso:'2026-08-09', cat:'dust',
+   text:'Roll out Multi Cover Air Plus on the whole traffic route', note:'Garden door \u2192 kitchen strip \u2192 hall \u2192 stairs \u2192 landing \u2192 door work-strips. Overlap seams; plywood runway on top; tape board-to-board only.'},
+  {id:'t21', g:'Sun 9 Aug — dust-proofing day', iso:'2026-08-09', cat:'dust',
+   text:'Build the pole dust walls: living room L, master, office', note:'Each screen 1–1.5 m clear of its doorway so the threshold crews can work.'},
+  {id:'t22', g:'Sun 9 Aug — dust-proofing day', iso:'2026-08-09', cat:'dust',
+   text:'Guest room: safe zone running the full length of the room', note:'Pole screen parallel to the demolition wall, 1–1.5 m clear so the crew can work and reach the wardrobe.'},
+  {id:'t23', g:'Sun 9 Aug — dust-proofing day', iso:'2026-08-09', cat:'dust',
+   text:'Plants into the safe plastic zone, away from the glass', note:'Direct August sun behind foil = greenhouse. Architect vents on hot days.'},
+  {id:'t24', g:'Sun 9 Aug — dust-proofing day', iso:'2026-08-09', cat:'dust',
+   text:'Foil over ventilation valves + radiators in protected zones', note:'Low-tack tape only, on surfaces the cleaners will wipe anyway.'},
+
+  // ---- Aug 10–14 final week ----
+  {id:'t25', g:'Mon 10 – Tue 11 Aug', iso:'2026-08-10', iso2:'2026-08-11', cat:'travel',
+   text:'Pack for Germany', note:'Clothes, Hoofie kit (food, bed, leash, passport, meds), coffeemaker, Dyson, chargers, documents.'},
+  {id:'t26', g:'Mon 10 – Tue 11 Aug', iso:'2026-08-10', iso2:'2026-08-11', cat:'travel',
+   text:'Last laundry loads by Tuesday', note:'The machines need days to dry out before wrapping.'},
+  {id:'t27', g:'Wed 12 Aug', iso:'2026-08-12', cat:'travel',
+   text:'Fridge eat-down; seal pantry food in bins', note:'Fridge stays on, near-empty. Open packets into sealed boxes — construction dust travels.'},
+  {id:'t28', g:'Wed 12 Aug', iso:'2026-08-12', cat:'dust',
+   text:'Washer/dryer: drum-clean cycle, empty filters, doors ajar', note:'Let them dry fully for a day before wrapping.'},
+  {id:'t29', g:'Thu 13 Aug', iso:'2026-08-13', cat:'dust',
+   text:'Wrap washer/dryer loosely in foil; hardboard sheet on top', note:'Never airtight — trapped moisture grows mold in 4 weeks.'},
+  {id:'t30', g:'Thu 13 Aug', iso:'2026-08-13', cat:'admin',
+   text:'House to away mode', note:'Tado away, robot vacuum parked in the safe zone, non-essentials unplugged, indoor camera aimed at the traffic zone, router stays on.'},
+  {id:'t10', g:'Fri 14 Aug — evidence day', iso:'2026-08-14', cat:'furn',
+   text:'Bathroom clear-out — last minute', note:'Vanity contents, round mirror off the wall, shelving unit, laundry basket. Keep one small toiletries bag for Saturday morning — everything else goes; full remodel.'},
+  {id:'t31', g:'Fri 14 Aug — evidence day', iso:'2026-08-14', cat:'admin',
+   text:'Vooropname: video every room + closeups', note:'Floors, stairs, kitchen fronts, facade. Plus meter readings. Your evidence base for any damage dispute.'},
+  {id:'t32', g:'Fri 14 Aug — evidence day', iso:'2026-08-14', cat:'admin',
+   text:'Valuables & documents with you or locked; keys to architect', note:'Passports, jewelry, backup drives. Final walkthrough with the checklist.'},
+  {id:'t33', g:'Sat 15 Aug', iso:'2026-08-15', cat:'travel',
+   text:'Load the car. Depart.', note:'Hoofie rides shotgun (emotionally).'},
+
+  // ---- Away ----
+  {id:'t34', g:'While away (Mon 17 Aug – Mon 7 Sep)', iso:'2026-08-17', iso2:'2026-09-07', cat:'remote',
+   text:'Weekly: contractor photo update + camera check', note:'One structured update beats daily WhatsApp anxiety.'},
+  {id:'t35', g:'While away (Mon 17 Aug – Mon 7 Sep)', iso:'2026-08-17', iso2:'2026-09-07', cat:'remote',
+   text:'Architect: plants every 2 days, vent safe zone on hot days', note:'A dead Strelitzia is the only unforgivable renovation casualty.'},
+  {id:'t36', g:'While away (Mon 17 Aug – Mon 7 Sep)', iso:'2026-08-17', iso2:'2026-09-07', cat:'remote',
+   text:'Reconfirm cleaner arrival time for Wed 9 Sep', note:'Do this in the last week away.'},
+
+  // ---- Return ----
+  {id:'t37', g:'Tue 8 Sep — return', iso:'2026-09-08', cat:'ret',
+   text:'Oplevering walkthrough: punch list + photos BEFORE touching anything', note:'Compare against the 14 Aug vooropname. Agree fix dates in writing.'},
+  {id:'t38', g:'Tue 8 Sep — return', iso:'2026-09-08', cat:'ret',
+   text:'Strip screens + floor protection', note:'Bag the foil (restafval), roll the vlies for reuse, stack the plywood. Cleaners need bare surfaces tomorrow.'},
+  {id:'t39', g:'Wed 9 Sep', iso:'2026-09-09', cat:'ret',
+   text:'Deep-clean crew day', note:'Walk the final round with the voorman before they leave. Fine dust keeps settling for days — a light self-pass later in the week is normal.'},
+  {id:'t40', g:'Thu 10 Sep — rebuild', iso:'2026-09-10', cat:'ret',
+   text:'Furniture back, curtains up, guest room reassembled', note:'Beds made, Kamado out, dog bowls down.'},
+  {id:'t41', g:'Thu 10 Sep — rebuild', iso:'2026-09-10', cat:'ret',
+   text:'Leftover bouwafval? That\u2019s the contractor\u2019s to remove', note:'Check the contract before booking your own grofvuil slot — construction waste isn\u2019t grofvuil anyway.'}
+];
+
+/* Gantt bars + milestones */
+const GANTT_ROWS = [
+  {label:'Admin & bookings', bars:[
+    {f:'2026-07-27',t:'2026-07-29',l:'admin sprint',full:'Admin sprint: book grofvuil pickup + send cleaning quote requests (Mon 27 \u2013 Wed 29 Jul)'},
+    {f:'2026-08-03',t:'2026-08-07',l:'confirm',full:'Confirm cleaning booking in writing (Mon 3 \u2013 Fri 7 Aug)'},
+    {f:'2026-08-12',t:'2026-08-14',l:'away mode',full:'House to away mode + vooropname photos & meter readings (Wed 12 \u2013 Fri 14 Aug)'}]},
+  {label:'Packing & storage', bars:[
+    {f:'2026-08-01',t:'2026-08-02',l:'pre-pack',full:'Pre-pack weekend: empty PAX into boxes & sealed bags, label everything (Sat 1 \u2013 Sun 2 Aug)'},
+    {f:'2026-08-03',t:'2026-08-07',l:'finish PAX',full:'Finish PAX contents \u2014 sealed bags & boxes into the safe zones (Mon 3 \u2013 Fri 7 Aug)'},
+    {f:'2026-08-14',t:'2026-08-14',l:'bath',full:'Last-minute bathroom clear-out \u2014 keep one toiletries bag for departure morning (Fri 14 Aug)'}]},
+  {label:'Shed & waste', bars:[
+    {f:'2026-08-01',t:'2026-08-05',l:'shed \u2192 grofvuil',full:'Shed clear-out, dismantle & sort \u2192 milieustraat run \u2192 grofvuil pickup (Sat 1 \u2013 Wed 5 Aug)'}]},
+  {label:'Furniture & rooms', bars:[
+    {f:'2026-08-08',t:'2026-08-08',l:'move day',full:'Big move day: guest room stripped, furniture & TV into safe plastic zones, curtains down, kitchen tented, Kamado inside (Sat 8 Aug)'}]},
+  {label:'Dust & floor', bars:[
+    {f:'2026-08-09',t:'2026-08-13',l:'screens + runway',full:'Dust walls (living L, master, office, guest full-length) + vlies & plywood runway + washer/dryer wrap (Sun 9 \u2013 Thu 13 Aug)'}]},
+  {label:'Travel & Hoofie', bars:[
+    {f:'2026-08-10',t:'2026-08-15',l:'pack \u2192 depart',s:'blue',full:'Pack for Germany: clothes, Hoofie kit, coffeemaker, Dyson \u2192 departure (Mon 10 \u2013 Sat 15 Aug)'},
+    {f:'2026-08-15',t:'2026-09-07',l:'Germany',s:'blue',full:'In Germany with Hoofie \u2014 remote monitoring only (Sat 15 Aug \u2013 Mon 7 Sep)'}]},
+  {label:'Contractor on site', bars:[
+    {f:'2026-08-17',t:'2026-09-07',l:'renovation',s:'hatch',full:'Contractor on site: bathroom, guest-room wall, thresholds, garden (Mon 17 Aug \u2013 Mon 7 Sep)'}]},
+  {label:'Return & cleaning', bars:[
+    {f:'2026-09-08',t:'2026-09-10',l:'reset',s:'blue',full:'Return: oplevering walkthrough \u2192 deep-clean crew \u2192 rebuild the house (Tue 8 \u2013 Thu 10 Sep)'}]}
+];
+const MILESTONES = [
+  {d:'2026-08-05', l:'grofvuil',   full:'Grofvuil pickup \u2014 Wed 5 Aug (curb from Tue 4, 22:00)'},
+  {d:'2026-08-07', l:'backup',     full:'Backup grofvuil slot \u2014 Fri 7 Aug (use or cancel)'},
+  {d:'2026-08-15', l:'depart',     full:'Departure to Germany \u2014 Sat 15 Aug'},
+  {d:'2026-08-17', l:'crew starts',full:'Renovation crew starts \u2014 Mon 17 Aug'},
+  {d:'2026-09-08', l:'oplevering', full:'Oplevering walkthrough + strip protection \u2014 Tue 8 Sep'},
+  {d:'2026-09-09', l:'clean',      full:'Deep-clean crew \u2014 Wed 9 Sep'},
+  {d:'2026-09-11', l:'parents',    full:'Parents arrive \u2014 Fri 11 Sep'}
+];
+
+/* ================= STATE ================= */
+const STORE_KEY = 'verbouwing-2026-tasks-v2';
+/* To share progress between devices when self-hosting (GitHub Pages etc.):
+   deploy the Google Apps Script backend and paste its /exec URL below. */
+const REMOTE_STATE_URL = 'https://script.google.com/macros/s/AKfycbzrGadrT-ILYEKUzaTxwkWiOQxSkMVvienFo18GWMQH1bQl6W0uEOr1UBO_756lwhyA/exec';
+
+let done = {};
+let mode = 'memory'; // 'claude' | 'remote' | 'local' | 'memory'
+
+async function loadState(){
+  /* 1) Inside Claude: artifact storage */
+  try{
+    if(window.storage){
+      try{
+        const r = await window.storage.get(STORE_KEY);
+        if(r && r.value){ done = JSON.parse(r.value) || {}; }
+      }catch(e){ /* key doesn't exist yet — fresh start */ }
+      mode = 'claude';
+      return;
+    }
+  }catch(e){ /* fall through to hosted modes */ }
+
+  /* 2) Self-hosted with shared backend */
+  if(REMOTE_STATE_URL){
+    try{
+      const r = await fetch(REMOTE_STATE_URL, {cache:'no-store'});
+      done = (await r.json()) || {};
+      mode = 'remote';
+      return;
+    }catch(e){ /* backend unreachable — fall back to this browser */ }
+  }
+
+  /* 3) Self-hosted, per-browser */
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ done = JSON.parse(raw) || {}; }
+    mode = 'local';
+  }catch(e){ mode = 'memory'; }
+}
+
+async function saveState(){
+  const body = JSON.stringify(done);
+  if(mode === 'claude'){
+    try{ await window.storage.set(STORE_KEY, body); }catch(e){ /* non-fatal */ }
+    return;
+  }
+  try{ localStorage.setItem(STORE_KEY, body); }catch(e){ /* non-fatal */ }
+  if(REMOTE_STATE_URL){
+    try{
+      await fetch(REMOTE_STATE_URL, {
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'}, /* text/plain avoids CORS preflight */
+        body
+      });
+    }catch(e){ /* offline — localStorage still has it */ }
+  }
+}
+
+/* Pull remote changes so the other person's checks appear without a manual refresh */
+function startPoll(){
+  if(mode !== 'remote') return;
+  setInterval(async ()=>{
+    try{
+      const r = await fetch(REMOTE_STATE_URL, {cache:'no-store'});
+      const remote = (await r.json()) || {};
+      if(JSON.stringify(remote) !== JSON.stringify(done)){
+        done = remote;
+        applyDoneToDom();
+        renderProgress();
+        updateCatCounts();
+      }
+    }catch(e){ /* transient network issue */ }
+  }, 30000);
+}
+
+function applyDoneToDom(){
+  document.querySelectorAll('.task').forEach(r=>{
+    const id = r.dataset.id;
+    r.classList.toggle('done', !!done[id]);
+    const cb = r.querySelector('input'); if(cb) cb.checked = !!done[id];
+  });
+}
+
+/* ================= HELPERS ================= */
+const G_START = new Date('2026-07-27T00:00:00'); // Mon
+const G_DAYS  = 49; // through Sun 13 Sep (7 weeks)
+function dayIdx(iso){
+  const d = new Date(iso+'T00:00:00');
+  return Math.round((d - G_START) / 86400000);
+}
+function todayISO(){
+  const n = new Date();
+  const p = x => String(x).padStart(2,'0');
+  return n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());
+}
+function inRange(iso, iso2, t){
+  return t >= iso && t <= (iso2 || iso);
+}
+
+/* ================= RENDER: PLAN ================= */
+function renderPlan(){
+  const t = todayISO();
+  const el = document.getElementById('phases');
+  el.innerHTML = PHASES.map(p=>{
+    const cur = t >= p.from && t <= p.to;
+    const dates = (p.dates||[]).map(d=>`<span class="kd"><span class="dot"></span>${d[0]} — ${d[1]}</span>`).join('');
+    return `<div class="phase${cur?' current':''}">
+      <div class="when"><b>${p.when}</b></div>
+      <div>
+        <h3>${p.title}${cur?'<span class="badge-now">now</span>':''}</h3>
+        ${p.body.map(b=>`<p>${b}</p>`).join('')}
+        ${dates?`<div class="key-dates">${dates}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ================= RENDER: GANTT ================= */
+function renderGantt(){
+  const g = document.getElementById('gantt');
+  const t = todayISO();
+  const pct = i => (i / G_DAYS * 100);
+
+  const months = [
+    {l:'JUL', d:'2026-07-27'}, {l:'AUG', d:'2026-08-01'}, {l:'SEP', d:'2026-09-01'}
+  ];
+  const weeks = [];
+  for(let w=0; w<7; w++){
+    const d = new Date(G_START.getTime() + w*7*86400000);
+    weeks.push({idx:w*7, l:String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')});
+  }
+  const gridHTML = `<div class="g-grid" style="grid-template-columns:repeat(7,1fr)">${'<i></i>'.repeat(7)}</div>
+    <div style="position:absolute;top:0;bottom:0;left:${pct(dayIdx('2026-08-01'))}%;width:0;border-left:1.5px solid #C7C3B7"></div>
+    <div style="position:absolute;top:0;bottom:0;left:${pct(dayIdx('2026-09-01'))}%;width:0;border-left:1.5px solid #C7C3B7"></div>`;
+
+  const tIdxRaw = dayIdx(t);
+  const tIdx = Math.min(Math.max(tIdxRaw, 0), G_DAYS - 1);
+  const tNow = new Date();
+  const tLabel = 'TODAY '+String(tNow.getDate()).padStart(2,'0')+'/'+String(tNow.getMonth()+1).padStart(2,'0');
+  const todayHTML = `<div class="today-line" style="left:${pct(tIdx+0.5)}%"></div>`;
+  const todayFlag = `<div class="today-flag" style="left:${pct(tIdx+0.5)}%">${tLabel}</div>`;
+
+  let html = `
+  <div class="g-head"><div class="g-label"></div>
+    <div class="months" style="position:relative">
+      ${months.map(m=>`<span style="left:${pct(dayIdx(m.d))}%">${m.l}</span>`).join('')}
+    </div>
+  </div>
+  <div class="g-head"><div class="g-label">week of</div>
+    <div class="weeks" style="position:relative">
+      ${weeks.map(w=>`<span style="left:${pct(w.idx)}%">${w.l}</span>`).join('')}
+    </div>
+  </div>
+  <div class="g-row"><div class="g-label">fixed dates</div>
+    <div class="g-cells milestone-lane">${gridHTML}${todayHTML}${todayFlag}
+      ${MILESTONES.map((m,i)=>`<div class="ms${i%2?' alt':''}" style="left:${pct(dayIdx(m.d)+0.5)}%" data-tip="${m.full}"><span class="dot"></span><span class="ms-label">${m.l}</span></div>`).join('')}
+    </div>
+  </div>`;
+
+  html += GANTT_ROWS.map(r=>{
+    const bars = r.bars.map(b=>{
+      const s = dayIdx(b.f), e = dayIdx(b.t)+1;
+      return `<div class="tape ${b.s||''}" style="left:${pct(s)}%;width:${Math.max(pct(e-s),2.5)}%" data-tip="${(b.full||b.l).replace(/"/g,'&quot;')}">${b.l}</div>`;
+    }).join('');
+    return `<div class="g-row"><div class="g-label">${r.label}</div>
+      <div class="g-cells bar-lane">${gridHTML}${todayHTML}${bars}</div></div>`;
+  }).join('');
+
+  g.innerHTML = html;
+}
+
+/* ================= RENDER: TASK ROW ================= */
+function taskRow(t){
+  const c = CATS[t.cat];
+  return `<div class="task${done[t.id]?' done':''}" data-id="${t.id}">
+    <input type="checkbox" ${done[t.id]?'checked':''} aria-label="${t.text.replace(/"/g,'&quot;')}">
+    <div class="t-body">
+      <div class="t-text">${t.text}</div>
+      ${t.note?`<div class="t-note">${t.note}</div>`:''}
+    </div>
+    <span class="chip ${c.cls}">${c.label}</span>
+  </div>`;
+}
+
+/* ================= RENDER: DAILY ================= */
+function renderDaily(){
+  const el = document.getElementById('daily');
+  const t = todayISO();
+  const groups = [];
+  const seen = {};
+  let todayMarked = false;
+  TASKS.forEach(task=>{
+    if(!seen[task.g]){ seen[task.g] = {g:task.g, iso:task.iso, iso2:task.iso2, items:[]}; groups.push(seen[task.g]); }
+    seen[task.g].items.push(task);
+  });
+  el.innerHTML = groups.map(gr=>{
+    const isToday = inRange(gr.iso, gr.iso2, t);
+    const anchor = isToday && !todayMarked;
+    if(anchor) todayMarked = true;
+    return `<div class="day-group${isToday?' today':''}" ${anchor?'id="today-block"':''}>
+      <div class="day-head"><span class="d">${gr.g}</span>
+        <span class="meta">${gr.items.length} task${gr.items.length>1?'s':''}</span></div>
+      ${gr.items.map(taskRow).join('')}
+    </div>`;
+  }).join('');
+}
+
+/* ================= RENDER: CATEGORIES ================= */
+function renderCats(){
+  const el = document.getElementById('cats');
+  el.innerHTML = Object.keys(CATS).map(k=>{
+    const items = TASKS.filter(t=>t.cat===k);
+    if(!items.length) return '';
+    const d = items.filter(t=>done[t.id]).length;
+    return `<div class="cat-block">
+      <div class="cat-head"><h3>${CATS[k].label}</h3><span class="cat-count" data-cat="${k}">${d}/${items.length}</span></div>
+      ${items.map(taskRow).join('')}
+    </div>`;
+  }).join('');
+}
+
+/* ================= PROGRESS ================= */
+function renderProgress(){
+  const total = TASKS.length;
+  const d = TASKS.filter(t=>done[t.id]).length;
+  document.getElementById('pFill').style.width = (d/total*100)+'%';
+  document.getElementById('pLabel').textContent = d+' / '+total+' done';
+}
+
+/* ================= EVENTS ================= */
+function bindTasks(){
+  document.querySelectorAll('.task').forEach(row=>{
+    row.addEventListener('click', async (e)=>{
+      const id = row.dataset.id;
+      done[id] = !done[id];
+      document.querySelectorAll(`.task[data-id="${id}"]`).forEach(r=>{
+        r.classList.toggle('done', !!done[id]);
+        const cb = r.querySelector('input'); if(cb) cb.checked = !!done[id];
+      });
+      renderProgress();
+      updateCatCounts();
+      await saveState();
+      e.preventDefault();
+    });
+  });
+}
+function updateCatCounts(){
+  document.querySelectorAll('.cat-count').forEach(el=>{
+    const k = el.dataset.cat;
+    const items = TASKS.filter(t=>t.cat===k);
+    el.textContent = items.filter(t=>done[t.id]).length + '/' + items.length;
+  });
+}
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active', x===b));
+  document.querySelectorAll('section.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+b.dataset.view));
+  if(b.dataset.view==='daily'){
+    const tb = document.getElementById('today-block');
+    if(tb) setTimeout(()=>tb.scrollIntoView({block:'start'}), 60);
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', async ()=>{
+  if(!confirm('Clear all checked tasks?')) return;
+  done = {};
+  renderDaily(); renderCats(); renderProgress(); bindTasks();
+  await saveState();
+});
+
+/* ================= TOOLTIP ================= */
+function initTooltip(){
+  const tip = document.createElement('div');
+  tip.id = 'tip';
+  document.body.appendChild(tip);
+  let current = null;
+  document.addEventListener('mousemove', e=>{
+    const el = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if(el){
+      if(current !== el){ tip.textContent = el.dataset.tip; current = el; }
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      let x = e.clientX + 14;
+      if(x + w > window.innerWidth - 10) x = e.clientX - w - 14;
+      let y = e.clientY - h - 14;
+      if(y < 8) y = e.clientY + 18;
+      tip.style.left = x + 'px';
+      tip.style.top = y + 'px';
+      tip.classList.add('show');
+    }else{
+      current = null;
+      tip.classList.remove('show');
+    }
+  }, {passive:true});
+}
+
+/* ================= INIT ================= */
+(async function init(){
+  await loadState();
+  renderPlan();
+  renderGantt();
+  renderDaily();
+  renderCats();
+  renderProgress();
+  bindTasks();
+  initTooltip();
+  startPoll();
+  const modeMsg = {
+    claude: '',
+    remote: '(shared sync on \u2014 checks update across devices every 30 s)',
+    local:  '(saved in this browser only \u2014 add the sync backend to share between devices)',
+    memory: '(storage unavailable in this view \u2014 checks won\u2019t persist)'
+  };
+  document.getElementById('saveState').textContent = modeMsg[mode] || '';
+})();
+</script>
+</body>
+</html>
